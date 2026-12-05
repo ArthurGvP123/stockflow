@@ -1,0 +1,6 @@
+.env
+.env.local
+backend/.env
+.reference/
+*.exe
+*.test

@@ -1,0 +1,71 @@
+package model
+
+import "time"
+
+// Product represents an inventory item in the warehouse.
+type Product struct {
+	ID             int        `json:"id"`
+	SKU            string     `json:"sku"`
+	Name           string     `json:"name"`
+	Price          int        `json:"price"`
+	Stock          int        `json:"stock"`
+	IsActive       bool       `json:"is_active"`
+	CreatedAt      time.Time  `json:"created_at"`
+	LastMovementAt *time.Time `json:"last_movement_at"`
+}
+
+// ProductListResponse represents a paginated list of products.
+type ProductListResponse struct {
+	Data  []Product `json:"data"`
+	Page  int       `json:"page"`
+	Limit int       `json:"limit"`
+	Total int       `json:"total"`
+}
+
+// StockMovement represents a single stock change audit entry.
+type StockMovement struct {
+	ID        int       `json:"id"`
+	ProductID int       `json:"product_id"`
+	Type      string    `json:"type"`
+	Qty       int       `json:"qty"`
+	Note      *string   `json:"note"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// StockMovementListResponse wraps product stock movement history.
+type StockMovementListResponse struct {
+	Data []StockMovement `json:"data"`
+}
+
+// SalesOrder represents a customer sales order header.
+type SalesOrder struct {
+	ID          int              `json:"id"`
+	Customer    string           `json:"customer"`
+	Status      string           `json:"status"`
+	Total       int              `json:"total"`
+	CreatedAt   time.Time        `json:"created_at"`
+	CancelledAt *time.Time       `json:"cancelled_at"`
+	Items       []SalesOrderItem `json:"items"`
+}
+
+// SalesOrderItem represents a line item inside a sales order.
+type SalesOrderItem struct {
+	ID        int    `json:"id"`
+	OrderID   int    `json:"order_id"`
+	SKU       string `json:"sku"`
+	Qty       int    `json:"qty"`
+	UnitPrice int    `json:"unit_price"`
+}
+
+// ErrorDetail defines the standard API error payload.
+type ErrorDetail struct {
+	Code      string `json:"code"`
+	SKU       string `json:"sku,omitempty"`
+	Available *int   `json:"available,omitempty"`
+	Message   string `json:"message,omitempty"`
+}
+
+// ErrorResponse wraps ErrorDetail in the standard error envelope.
+type ErrorResponse struct {
+	Error ErrorDetail `json:"error"`
+}
