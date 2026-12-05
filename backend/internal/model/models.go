@@ -69,3 +69,20 @@ type ErrorDetail struct {
 type ErrorResponse struct {
 	Error ErrorDetail `json:"error"`
 }
+
+// CreateProductRequest represents the payload for POST /api/products.
+type CreateProductRequest struct {
+	SKU      string `json:"sku"`
+	Name     string `json:"name"`
+	Price    *int   `json:"price"`
+	Stock    *int   `json:"stock"`
+	IsActive *bool  `json:"is_active"`
+}
+
+// UpdateProductRequest represents the payload for PUT /api/products/{id}.
+type UpdateProductRequest struct {
+	SKU      string `json:"sku"`
+	Name     string `json:"name"`
+	Price    *int   `json:"price"`
+	IsActive *bool  `json:"is_active"`
+}

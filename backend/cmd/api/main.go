@@ -13,6 +13,8 @@ import (
 
 	"stockflow/backend/internal/config"
 	"stockflow/backend/internal/handler"
+	"stockflow/backend/internal/repository"
+	"stockflow/backend/internal/service"
 )
 
 func main() {
@@ -36,6 +38,15 @@ func main() {
 	mux := http.NewServeMux()
 	healthHandler := handler.NewHealthHandler(pool)
 	mux.HandleFunc("GET /health", healthHandler.Check)
+
+	productRepo := repository.NewProductRepository(pool)
+	productService := service.NewProductService(productRepo)
+	productHandler := handler.NewProductHandler(productService)
+
+	mux.HandleFunc("GET /api/products", productHandler.List)
+	mux.HandleFunc("POST /api/products", productHandler.Create)
+	mux.HandleFunc("PUT /api/products/{id}", productHandler.Update)
+	mux.HandleFunc("DELETE /api/products/{id}", productHandler.Delete)
 
 	rootHandler := handler.LoggingMiddleware(handler.CORSMiddleware(cfg.CORSAllowedOrigin, mux))
 
