@@ -29,9 +29,20 @@ func WriteError(w http.ResponseWriter, status int, code, message string) {
 // HandleDomainError maps domain/service errors into standardized HTTP responses.
 func HandleDomainError(w http.ResponseWriter, err error) {
 	var valErr *model.ValidationError
+	var stockErr *model.InsufficientStockError
 	switch {
 	case errors.As(err, &valErr):
 		WriteError(w, http.StatusBadRequest, "VALIDATION_ERROR", valErr.Message)
+	case errors.As(err, &stockErr):
+		avail := stockErr.Available
+		WriteJSON(w, http.StatusConflict, model.ErrorResponse{
+			Error: model.ErrorDetail{
+				Code:      "INSUFFICIENT_STOCK",
+				SKU:       stockErr.SKU,
+				Available: &avail,
+				Message:   stockErr.Error(),
+			},
+		})
 	case errors.Is(err, model.ErrNotFound):
 		WriteError(w, http.StatusNotFound, "NOT_FOUND", "resource not found")
 	case errors.Is(err, model.ErrDuplicateSKU):

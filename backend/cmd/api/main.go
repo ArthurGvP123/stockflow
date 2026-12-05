@@ -48,6 +48,13 @@ func main() {
 	mux.HandleFunc("PUT /api/products/{id}", productHandler.Update)
 	mux.HandleFunc("DELETE /api/products/{id}", productHandler.Delete)
 
+	stockRepo := repository.NewStockRepository(pool)
+	stockService := service.NewStockService(stockRepo)
+	stockHandler := handler.NewStockHandler(stockService)
+
+	mux.HandleFunc("POST /api/products/{id}/stock", stockHandler.Adjust)
+	mux.HandleFunc("GET /api/products/{id}/movements", stockHandler.ListMovements)
+
 	rootHandler := handler.LoggingMiddleware(handler.CORSMiddleware(cfg.CORSAllowedOrigin, mux))
 
 	srv := &http.Server{
@@ -69,6 +76,6 @@ func main() {
 	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer shutdownCancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil {
-		log.Printf("graceful shutdown error: %v", err)
+		log.Printf("shutdown error: %v", err)
 	}
 }

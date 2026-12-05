@@ -86,3 +86,10 @@ type UpdateProductRequest struct {
 	Price    *int   `json:"price"`
 	IsActive *bool  `json:"is_active"`
 }
+
+// AdjustStockRequest represents the payload for POST /api/products/{id}/stock.
+type AdjustStockRequest struct {
+	Type string  `json:"type"`
+	Qty  *int    `json:"qty"`
+	Note *string `json:"note"`
+}
