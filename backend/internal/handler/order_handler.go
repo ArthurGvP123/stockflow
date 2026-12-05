@@ -36,7 +36,8 @@ func (h *OrderHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	order, err := h.svc.Create(r.Context(), req)
+	idempotencyKey := r.Header.Get("Idempotency-Key")
+	order, err := h.svc.CreateWithIdempotency(r.Context(), req, idempotencyKey)
 	if err != nil {
 		HandleDomainError(w, err)
 		return

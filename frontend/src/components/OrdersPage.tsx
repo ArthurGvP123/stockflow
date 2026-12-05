@@ -24,6 +24,7 @@ export function OrdersPage() {
   const [nextKey, setNextKey] = useState(2);
 
   const [submitting, setSubmitting] = useState(false);
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [formError, setFormError] = useState<string | null>(null);
   const [insufficientSku, setInsufficientSku] = useState<InsufficientSkuInfo | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -112,15 +113,18 @@ export function OrdersPage() {
     const defaultSku = products[0]?.sku ?? '';
     setRows((prev) => [...prev, { key: nextKey, sku: defaultSku, qtyInput: '1' }]);
     setNextKey((k) => k + 1);
+    setIdempotencyKey(crypto.randomUUID());
   }
 
   function removeRow(key: number) {
     setRows((prev) => prev.filter((r) => r.key !== key));
+    setIdempotencyKey(crypto.randomUUID());
   }
 
   function updateRow(key: number, patch: Partial<Pick<OrderDraftRow, 'sku' | 'qtyInput'>>) {
     setInsufficientSku(null);
     setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+    setIdempotencyKey(crypto.randomUUID());
   }
 
   async function handleCreateOrder(event: FormEvent<HTMLFormElement>) {
@@ -157,15 +161,19 @@ export function OrdersPage() {
 
     setSubmitting(true);
     try {
-      const created = await apiClient.createOrder({
-        customer: trimmedCustomer,
-        items: itemsPayload,
-      });
+      const created = await apiClient.createOrder(
+        {
+          customer: trimmedCustomer,
+          items: itemsPayload,
+        },
+        idempotencyKey,
+      );
       setActiveOrder(created);
       setLookupError(null);
       setCustomer('');
       setRows([{ key: nextKey, sku: products[0]?.sku ?? '', qtyInput: '1' }]);
       setNextKey((k) => k + 1);
+      setIdempotencyKey(crypto.randomUUID());
       setSuccessMessage(`Order #${created.id} created (Total: ${formatIDR(created.total)}).`);
       void loadProducts();
       void loadOrders(false);
@@ -233,7 +241,10 @@ export function OrdersPage() {
                 className="form-input"
                 type="text"
                 value={customer}
-                onChange={(e) => setCustomer(e.target.value)}
+                onChange={(e) => {
+                  setCustomer(e.target.value);
+                  setIdempotencyKey(crypto.randomUUID());
+                }}
                 placeholder="e.g. Acme Logistics Ltd."
                 disabled={submitting}
               />

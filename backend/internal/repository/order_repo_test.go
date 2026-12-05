@@ -258,3 +258,42 @@ func TestOrderCreate_Concurrency_NeverNegative(t *testing.T) {
 		t.Fatalf("expected final stock to be 1 (never negative), got %d", finalStock)
 	}
 }
+
+func TestOrderCreate_IdempotencyKey_NoDoubleOrder(t *testing.T) {
+	pool := setupTestPool(t)
+	repo := NewOrderRepository(pool)
+	ts := time.Now().UnixNano()
+	sku := fmt.Sprintf("TEST-IDEMP-%d", ts)
+	idemKey := fmt.Sprintf("idem-key-%d", ts)
+	prodID := insertTestProduct(t, pool, sku, 30000, 10)
+
+	items := []model.OrderItemInput{{SKU: sku, Qty: 3}}
+	first, err := repo.CreateWithIdempotency(context.Background(), "Idempotent Buyer", items, idemKey)
+	if err != nil {
+		t.Fatalf("first idempotent order failed: %v", err)
+	}
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM idempotency_keys WHERE key = $1`, idemKey)
+		_, _ = pool.Exec(context.Background(), `DELETE FROM sales_order_items WHERE order_id = $1`, first.ID)
+		_, _ = pool.Exec(context.Background(), `DELETE FROM sales_orders WHERE id = $1`, first.ID)
+	})
+
+	second, err := repo.CreateWithIdempotency(context.Background(), "Idempotent Buyer", items, idemKey)
+	if err != nil {
+		t.Fatalf("retry with same idempotency key failed: %v", err)
+	}
+	if second.ID != first.ID || second.Total != first.Total {
+		t.Fatalf("expected same order returned on retry: first=%d second=%d", first.ID, second.ID)
+	}
+	if got := getProductStock(t, pool, prodID); got != 7 {
+		t.Fatalf("expected stock to be deducted only once (7), got %d", got)
+	}
+	if countMovements(t, pool, prodID) != 1 {
+		t.Fatalf("expected only 1 stock movement row on idempotent retry")
+	}
+
+	_, err = repo.CreateWithIdempotency(context.Background(), "Different Buyer", items, idemKey)
+	if !errors.Is(err, model.ErrIdempotencyConflict) {
+		t.Fatalf("expected ErrIdempotencyConflict on payload mismatch, got %v", err)
+	}
+}

@@ -21,6 +21,11 @@ func NewOrderService(repo *repository.OrderRepository) *OrderService {
 
 // Create validates customer, non-empty items, positive quantities, and unique SKUs.
 func (s *OrderService) Create(ctx context.Context, req model.CreateOrderRequest) (model.SalesOrder, error) {
+	return s.CreateWithIdempotency(ctx, req, "")
+}
+
+// CreateWithIdempotency validates the order request and passes an optional Idempotency-Key.
+func (s *OrderService) CreateWithIdempotency(ctx context.Context, req model.CreateOrderRequest, idempotencyKey string) (model.SalesOrder, error) {
 	customer := strings.TrimSpace(req.Customer)
 	if customer == "" {
 		return model.SalesOrder{}, &model.ValidationError{Message: "customer is required"}
@@ -56,7 +61,7 @@ func (s *OrderService) Create(ctx context.Context, req model.CreateOrderRequest)
 		})
 	}
 
-	return s.repo.Create(ctx, customer, validatedItems)
+	return s.repo.CreateWithIdempotency(ctx, customer, validatedItems, strings.TrimSpace(idempotencyKey))
 }
 
 // List returns all sales orders ordered newest first.

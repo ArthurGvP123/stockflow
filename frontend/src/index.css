@@ -634,3 +634,30 @@ textarea {
 .data-table tbody tr.order-row-selected {
   background-color: var(--bg-subtle);
 }
+
+/* Skeleton Loading Rows */
+@keyframes skeletonPulse {
+  0% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.55;
+  }
+}
+
+.skeleton-bar {
+  display: inline-block;
+  height: 14px;
+  border-radius: 6px;
+  background-color: var(--border-color);
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bar {
+    animation: none;
+  }
+}

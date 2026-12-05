@@ -10,8 +10,9 @@ var (
 	ErrDuplicateSKU           = errors.New("sku already exists")
 	ErrProductHasHistory      = errors.New("product has stock movement history")
 	ErrValidation             = errors.New("validation error")
-	ErrInsufficientStock      = errors.New("insufficient stock")
-	ErrOrderAlreadyCancelled  = errors.New("order is already cancelled")
+	ErrInsufficientStock     = errors.New("insufficient stock")
+	ErrOrderAlreadyCancelled = errors.New("order is already cancelled")
+	ErrIdempotencyConflict   = errors.New("idempotency key reused with different payload")
 )
 
 // ValidationError carries a human-readable message for 400 responses.

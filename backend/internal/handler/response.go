@@ -51,6 +51,8 @@ func HandleDomainError(w http.ResponseWriter, err error) {
 		WriteError(w, http.StatusConflict, "PRODUCT_HAS_HISTORY", "product has stock movement history and cannot be deleted")
 	case errors.Is(err, model.ErrOrderAlreadyCancelled):
 		WriteError(w, http.StatusConflict, "ORDER_ALREADY_CANCELLED", "order is already cancelled")
+	case errors.Is(err, model.ErrIdempotencyConflict):
+		WriteError(w, http.StatusConflict, "IDEMPOTENCY_KEY_CONFLICT", "idempotency key already used with a different request payload")
 	default:
 		log.Printf("internal error: %v", err)
 		WriteError(w, http.StatusInternalServerError, "INTERNAL_ERROR", "an unexpected error occurred")

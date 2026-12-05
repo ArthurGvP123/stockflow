@@ -2,6 +2,9 @@ package repository
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"sort"
@@ -33,6 +36,11 @@ type lockedProduct struct {
 // conditional UPDATEs in deterministic SKU order, computes server-side total,
 // and records sales_orders, sales_order_items, and stock_movements in one transaction.
 func (r *OrderRepository) Create(ctx context.Context, customer string, items []model.OrderItemInput) (model.SalesOrder, error) {
+	return r.CreateWithIdempotency(ctx, customer, items, "")
+}
+
+// CreateWithIdempotency creates a sales order atomically and enforces Idempotency-Key deduplication when provided.
+func (r *OrderRepository) CreateWithIdempotency(ctx context.Context, customer string, items []model.OrderItemInput, idempotencyKey string) (model.SalesOrder, error) {
 	sortedItems := make([]model.OrderItemInput, len(items))
 	copy(sortedItems, items)
 	sort.Slice(sortedItems, func(i, j int) bool {
@@ -44,11 +52,53 @@ func (r *OrderRepository) Create(ctx context.Context, customer string, items []m
 		skus[i] = it.SKU
 	}
 
+	if idempotencyKey != "" {
+		if _, err := r.pool.Exec(ctx, `
+			CREATE TABLE IF NOT EXISTS idempotency_keys (
+				key           TEXT PRIMARY KEY,
+				request_hash  TEXT NOT NULL,
+				response_body JSONB NOT NULL,
+				created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+			)
+		`); err != nil {
+			return model.SalesOrder{}, fmt.Errorf("ensure idempotency_keys table: %w", err)
+		}
+	}
+
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
 		return model.SalesOrder{}, fmt.Errorf("begin create order tx: %w", err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
+
+	reqHash := ""
+	if idempotencyKey != "" {
+		reqHash = hashOrderRequest(customer, items)
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, idempotencyKey); err != nil {
+			return model.SalesOrder{}, fmt.Errorf("acquire idempotency lock: %w", err)
+		}
+
+		var storedHash string
+		var storedResp []byte
+		err := tx.QueryRow(ctx, `
+			SELECT request_hash, response_body
+			FROM idempotency_keys
+			WHERE key = $1
+		`, idempotencyKey).Scan(&storedHash, &storedResp)
+		if err == nil {
+			if storedHash != reqHash {
+				return model.SalesOrder{}, model.ErrIdempotencyConflict
+			}
+			var cached model.SalesOrder
+			if unmarshalErr := json.Unmarshal(storedResp, &cached); unmarshalErr != nil {
+				return model.SalesOrder{}, fmt.Errorf("decode cached idempotent order: %w", unmarshalErr)
+			}
+			return cached, nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return model.SalesOrder{}, fmt.Errorf("lookup idempotency key: %w", err)
+		}
+	}
 
 	// Acquire row-level locks in deterministic SKU order to prevent deadlocks
 	// and ensure concurrent orders serialize safely on the same SKU.
@@ -143,10 +193,35 @@ func (r *OrderRepository) Create(ctx context.Context, customer string, items []m
 		}
 	}
 
+	if idempotencyKey != "" {
+		encoded, err := json.Marshal(order)
+		if err != nil {
+			return model.SalesOrder{}, fmt.Errorf("marshal idempotent order: %w", err)
+		}
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO idempotency_keys (key, request_hash, response_body)
+			VALUES ($1, $2, $3)
+		`, idempotencyKey, reqHash, encoded); err != nil {
+			return model.SalesOrder{}, fmt.Errorf("store idempotency key: %w", err)
+		}
+	}
+
 	if err := tx.Commit(ctx); err != nil {
 		return model.SalesOrder{}, fmt.Errorf("commit create order tx: %w", err)
 	}
 	return order, nil
+}
+
+func hashOrderRequest(customer string, items []model.OrderItemInput) string {
+	payload, _ := json.Marshal(struct {
+		Customer string                 `json:"customer"`
+		Items    []model.OrderItemInput `json:"items"`
+	}{
+		Customer: customer,
+		Items:    items,
+	})
+	sum := sha256.Sum256(payload)
+	return hex.EncodeToString(sum[:])
 }
 
 // List returns sales orders ordered newest first.

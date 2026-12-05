@@ -142,9 +142,14 @@ export const apiClient = {
     return request<SalesOrderListResponse>('/api/orders');
   },
 
-  createOrder(payload: CreateOrderPayload): Promise<SalesOrder> {
+  createOrder(payload: CreateOrderPayload, idempotencyKey?: string): Promise<SalesOrder> {
+    const headers: Record<string, string> = {};
+    if (idempotencyKey) {
+      headers['Idempotency-Key'] = idempotencyKey;
+    }
     return request<SalesOrder>('/api/orders', {
       method: 'POST',
+      headers,
       body: JSON.stringify(payload),
     });
   },

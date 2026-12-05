@@ -219,8 +219,47 @@ export function ProductsPage() {
         </div>
 
         {loading ? (
-          <div className="state-box" role="status">
-            <span>Loading products...</span>
+          <div className="table-wrap" role="status" aria-label="Loading products">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Name</th>
+                  <th className="left-num-col">Price</th>
+                  <th className="left-num-col">Stock</th>
+                  <th>Status</th>
+                  <th>Last Movement</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[1, 2, 3, 4, 5, 6].map((row) => (
+                  <tr key={row}>
+                    <td>
+                      <span className="skeleton-bar" style={{ width: '72px' }} />
+                    </td>
+                    <td>
+                      <span className="skeleton-bar" style={{ width: '180px' }} />
+                    </td>
+                    <td>
+                      <span className="skeleton-bar" style={{ width: '88px' }} />
+                    </td>
+                    <td>
+                      <span className="skeleton-bar" style={{ width: '36px' }} />
+                    </td>
+                    <td>
+                      <span className="skeleton-bar" style={{ width: '62px' }} />
+                    </td>
+                    <td>
+                      <span className="skeleton-bar" style={{ width: '68px' }} />
+                    </td>
+                    <td>
+                      <span className="skeleton-bar" style={{ width: '160px' }} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         ) : loadError ? (
           <div className="state-box" role="alert">

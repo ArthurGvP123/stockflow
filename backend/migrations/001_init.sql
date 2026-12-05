@@ -42,4 +42,11 @@ CREATE TABLE IF NOT EXISTS sales_order_items (
 CREATE INDEX IF NOT EXISTS idx_sales_order_items_order_id
     ON sales_order_items (order_id);
 
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+    key           TEXT PRIMARY KEY,
+    request_hash  TEXT NOT NULL,
+    response_body JSONB NOT NULL,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 COMMIT;
