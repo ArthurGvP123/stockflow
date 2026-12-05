@@ -82,6 +82,10 @@ export interface SalesOrder {
   items: SalesOrderItem[];
 }
 
+export interface SalesOrderListResponse {
+  data: SalesOrder[];
+}
+
 export interface ApiErrorDetail {
   code: string;
   sku?: string;

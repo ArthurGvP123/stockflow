@@ -18,6 +18,16 @@ func NewOrderHandler(svc *service.OrderService) *OrderHandler {
 	return &OrderHandler{svc: svc}
 }
 
+// List handles GET /api/orders.
+func (h *OrderHandler) List(w http.ResponseWriter, r *http.Request) {
+	res, err := h.svc.List(r.Context())
+	if err != nil {
+		HandleDomainError(w, err)
+		return
+	}
+	WriteJSON(w, http.StatusOK, res)
+}
+
 // Create handles POST /api/orders.
 func (h *OrderHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req model.CreateOrderRequest

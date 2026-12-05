@@ -127,7 +127,7 @@ export function ProductFormModal({ product, onClose, onSaved }: ProductFormModal
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Lakban Coklat 48mm"
+                placeholder="e.g. Brown Packing Tape 48mm"
                 disabled={saving}
               />
             </div>

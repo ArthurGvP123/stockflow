@@ -135,7 +135,7 @@ textarea {
 }
 
 .main-content {
-  max-width: 1200px;
+  max-width: 1248px;
   width: 100%;
   margin: 0 auto;
   padding: 1.5rem;
@@ -368,6 +368,17 @@ textarea {
   white-space: nowrap;
 }
 
+.left-num-col {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stock-low {
+  color: var(--warning-text);
+  font-weight: 700;
+}
+
 .sku-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.84rem;
@@ -534,4 +545,92 @@ textarea {
   gap: 0.5rem;
   font-size: 0.9rem;
   cursor: pointer;
+}
+
+/* Sales Orders Layout */
+.orders-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.panel-header {
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.panel-body {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.order-item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px auto;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-canvas);
+}
+
+.order-item-row.row-error {
+  border-color: var(--danger-text);
+  background-color: var(--danger-bg);
+}
+
+.order-item-error-hint {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--danger-text);
+}
+
+.order-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.85rem;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.order-meta-label {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.order-total-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-row-clickable {
+  cursor: pointer;
+}
+
+.data-table tbody tr.order-row-selected {
+  background-color: var(--bg-subtle);
 }

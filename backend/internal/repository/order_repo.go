@@ -149,6 +149,34 @@ func (r *OrderRepository) Create(ctx context.Context, customer string, items []m
 	return order, nil
 }
 
+// List returns sales orders ordered newest first.
+func (r *OrderRepository) List(ctx context.Context) (model.SalesOrderListResponse, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT id, customer, status, total, created_at, cancelled_at
+		FROM sales_orders
+		ORDER BY created_at DESC, id DESC
+	`)
+	if err != nil {
+		return model.SalesOrderListResponse{}, fmt.Errorf("list sales orders: %w", err)
+	}
+	defer rows.Close()
+
+	orders := make([]model.SalesOrder, 0)
+	for rows.Next() {
+		var o model.SalesOrder
+		if err := rows.Scan(&o.ID, &o.Customer, &o.Status, &o.Total, &o.CreatedAt, &o.CancelledAt); err != nil {
+			return model.SalesOrderListResponse{}, fmt.Errorf("scan sales order: %w", err)
+		}
+		o.Items = make([]model.SalesOrderItem, 0)
+		orders = append(orders, o)
+	}
+	if err := rows.Err(); err != nil {
+		return model.SalesOrderListResponse{}, fmt.Errorf("iterate sales orders: %w", err)
+	}
+
+	return model.SalesOrderListResponse{Data: orders}, nil
+}
+
 // GetByID fetches a sales order and its line items.
 func (r *OrderRepository) GetByID(ctx context.Context, id int) (model.SalesOrder, error) {
 	var order model.SalesOrder

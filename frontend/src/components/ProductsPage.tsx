@@ -246,8 +246,8 @@ export function ProductsPage() {
                   <tr>
                     <th>SKU</th>
                     <th>Name</th>
-                    <th className="num-col">Price</th>
-                    <th className="num-col">Stock</th>
+                    <th className="left-num-col">Price</th>
+                    <th className="left-num-col">Stock</th>
                     <th>Status</th>
                     <th>Last Movement</th>
                     <th>Actions</th>
@@ -260,10 +260,9 @@ export function ProductsPage() {
                         <span className="sku-code">{product.sku}</span>
                       </td>
                       <td>{product.name}</td>
-                      <td className="num-col">{formatIDR(product.price)}</td>
-                      <td className="num-col">
+                      <td className="left-num-col">{formatIDR(product.price)}</td>
+                      <td className={`left-num-col ${product.stock <= 10 ? 'stock-low' : ''}`}>
                         {product.stock}
-                        {product.stock <= 10 && <span className="badge badge-low">Low</span>}
                       </td>
                       <td>
                         <span

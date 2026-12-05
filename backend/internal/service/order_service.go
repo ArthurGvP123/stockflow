@@ -59,6 +59,11 @@ func (s *OrderService) Create(ctx context.Context, req model.CreateOrderRequest)
 	return s.repo.Create(ctx, customer, validatedItems)
 }
 
+// List returns all sales orders ordered newest first.
+func (s *OrderService) List(ctx context.Context) (model.SalesOrderListResponse, error) {
+	return s.repo.List(ctx)
+}
+
 // GetByID returns a sales order with its line items.
 func (s *OrderService) GetByID(ctx context.Context, id int) (model.SalesOrder, error) {
 	if id <= 0 {

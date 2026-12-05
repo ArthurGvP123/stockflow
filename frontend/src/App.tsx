@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { OrdersPage } from './components/OrdersPage';
 import { ProductsPage } from './components/ProductsPage';
 
 type ActiveTab = 'products' | 'orders';
@@ -35,22 +36,7 @@ export function App() {
       </header>
 
       <main className="main-content">
-        {activeTab === 'products' ? (
-          <ProductsPage />
-        ) : (
-          <section className="panel">
-            <div className="state-box">
-              <span>Sales Orders flow will be added in Tahap 8.</span>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => setActiveTab('products')}
-              >
-                Back to Products
-              </button>
-            </div>
-          </section>
-        )}
+        {activeTab === 'products' ? <ProductsPage /> : <OrdersPage />}
       </main>
     </div>
   );

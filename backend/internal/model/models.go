@@ -57,6 +57,11 @@ type SalesOrderItem struct {
 	UnitPrice int    `json:"unit_price"`
 }
 
+// SalesOrderListResponse wraps a list of sales orders.
+type SalesOrderListResponse struct {
+	Data []SalesOrder `json:"data"`
+}
+
 // ErrorDetail defines the standard API error payload.
 type ErrorDetail struct {
 	Code      string `json:"code"`

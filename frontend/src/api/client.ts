@@ -6,6 +6,7 @@ import type {
   Product,
   ProductListResponse,
   SalesOrder,
+  SalesOrderListResponse,
   StockMovementListResponse,
   UpdateProductPayload,
 } from '../types/api';
@@ -135,6 +136,10 @@ export const apiClient = {
 
   listMovements(id: number): Promise<StockMovementListResponse> {
     return request<StockMovementListResponse>(`/api/products/${id}/movements`);
+  },
+
+  listOrders(): Promise<SalesOrderListResponse> {
+    return request<SalesOrderListResponse>('/api/orders');
   },
 
   createOrder(payload: CreateOrderPayload): Promise<SalesOrder> {

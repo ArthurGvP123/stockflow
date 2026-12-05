@@ -59,6 +59,7 @@ func main() {
 	orderService := service.NewOrderService(orderRepo)
 	orderHandler := handler.NewOrderHandler(orderService)
 
+	mux.HandleFunc("GET /api/orders", orderHandler.List)
 	mux.HandleFunc("POST /api/orders", orderHandler.Create)
 	mux.HandleFunc("GET /api/orders/{id}", orderHandler.GetByID)
 	mux.HandleFunc("POST /api/orders/{id}/cancel", orderHandler.Cancel)
