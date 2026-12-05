@@ -93,3 +93,21 @@ type AdjustStockRequest struct {
 	Qty  *int    `json:"qty"`
 	Note *string `json:"note"`
 }
+
+// CreateOrderItemRequest represents a single line item in POST /api/orders.
+type CreateOrderItemRequest struct {
+	SKU string `json:"sku"`
+	Qty *int   `json:"qty"`
+}
+
+// CreateOrderRequest represents the payload for POST /api/orders.
+type CreateOrderRequest struct {
+	Customer string                   `json:"customer"`
+	Items    []CreateOrderItemRequest `json:"items"`
+}
+
+// OrderItemInput represents a validated order item passed from service to repository.
+type OrderItemInput struct {
+	SKU string
+	Qty int
+}

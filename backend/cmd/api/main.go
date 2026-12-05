@@ -55,6 +55,14 @@ func main() {
 	mux.HandleFunc("POST /api/products/{id}/stock", stockHandler.Adjust)
 	mux.HandleFunc("GET /api/products/{id}/movements", stockHandler.ListMovements)
 
+	orderRepo := repository.NewOrderRepository(pool)
+	orderService := service.NewOrderService(orderRepo)
+	orderHandler := handler.NewOrderHandler(orderService)
+
+	mux.HandleFunc("POST /api/orders", orderHandler.Create)
+	mux.HandleFunc("GET /api/orders/{id}", orderHandler.GetByID)
+	mux.HandleFunc("POST /api/orders/{id}/cancel", orderHandler.Cancel)
+
 	rootHandler := handler.LoggingMiddleware(handler.CORSMiddleware(cfg.CORSAllowedOrigin, mux))
 
 	srv := &http.Server{
