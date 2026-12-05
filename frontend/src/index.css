@@ -362,6 +362,12 @@ textarea {
   white-space: nowrap;
 }
 
+.center-num-col {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .sku-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.84rem;

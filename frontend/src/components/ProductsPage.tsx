@@ -3,7 +3,9 @@ import { ApiError, apiClient } from '../api/client';
 import { useDebounce } from '../hooks/useDebounce';
 import type { Product } from '../types/api';
 import { formatIDR, formatRelativeTime } from '../utils/format';
+import { AdjustStockModal } from './AdjustStockModal';
 import { ProductFormModal } from './ProductFormModal';
+import { StockMovementsModal } from './StockMovementsModal';
 import { SummaryCards } from './SummaryCards';
 
 type ProductFilter = 'all' | 'active' | 'inactive' | 'low';
@@ -28,6 +30,8 @@ export function ProductsPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [adjustingProduct, setAdjustingProduct] = useState<Product | null>(null);
+  const [historyProduct, setHistoryProduct] = useState<Product | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
 
@@ -274,6 +278,26 @@ export function ProductsPage() {
                           <button
                             type="button"
                             className="btn btn-secondary btn-sm"
+                            onClick={() => {
+                              setActionError(null);
+                              setAdjustingProduct(product);
+                            }}
+                          >
+                            Adjust
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => {
+                              setActionError(null);
+                              setHistoryProduct(product);
+                            }}
+                          >
+                            History
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
                             onClick={() => openEditModal(product)}
                           >
                             Edit
@@ -333,6 +357,25 @@ export function ProductsPage() {
             setEditingProduct(null);
           }}
           onSaved={handleSaved}
+        />
+      )}
+
+      {adjustingProduct && (
+        <AdjustStockModal
+          product={adjustingProduct}
+          onClose={() => setAdjustingProduct(null)}
+          onAdjusted={() => {
+            setAdjustingProduct(null);
+            void fetchProducts();
+            void fetchSummary();
+          }}
+        />
+      )}
+
+      {historyProduct && (
+        <StockMovementsModal
+          product={historyProduct}
+          onClose={() => setHistoryProduct(null)}
         />
       )}
 
